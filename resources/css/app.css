@@ -1,0 +1,1 @@
+body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; display: grid; place-items: center; min-height: 95vh; } main { background: white; padding: 2rem; border-radius: 1rem; border: 1px solid #e2e8f0; } h1 { color: #2563eb; }
