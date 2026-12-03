@@ -1,0 +1,4 @@
+@props(['type'=>'submit','variant'=>'primary','href'=>null])
+@php($style=match($variant){'secondary'=>'bg-[#FFFFFF] text-[#1E293B] border border-[#E2E8F0] hover:bg-slate-100','danger'=>'bg-red-600 text-white hover:bg-red-700',default=>'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'})
+@if($href)<a href="{{ $href }}" {{ $attributes->class(['inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-[#2563EB]',$style]) }}>{{ $slot }}</a>
+@else<button type="{{ $type }}" {{ $attributes->class(['inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:opacity-50',$style]) }}>{{ $slot }}</button>@endif

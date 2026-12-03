@@ -1,0 +1,3 @@
+# ServiceHub — status proyek akhir Tahap 12
+
+Source berasal dari ZIP kumulatif Tahap 11. Dokumen utama README.md, docs/FINAL-AUDIT.md, docs/TESTING-REPORT.md, docs/MODULE-COVERAGE.md, docs/DEPLOYMENT-GUIDE.md. Source final dipaketkan dengan nama wajib. 415 kasus mandiri lulus, 647 pemeriksaan scanner lulus; PHPUnit 0/140 dieksekusi, dependency resolution/build gagal karena environment. Tidak ada deployment/push dilakukan, tidak ada migration production. URL repo berasal dari instruksi pengguna dan belum diverifikasi remote. Nama anggota/NIM dan URL hosting belum tersedia. Dua lockfile asli harus dibuat, seluruh test/acceptance dan CI harus lulus sebelum pengumpulan. Tidak ada fitur bisnis baru Tahap 12.

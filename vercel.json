@@ -1,0 +1,43 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "framework": null,
+  "outputDirectory": "public",
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build && node scripts/check-vite.mjs",
+  "regions": [
+    "sin1"
+  ],
+  "git": {
+    "deploymentEnabled": false
+  },
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.8.0",
+      "includeFiles": "public/build/**",
+      "excludeFiles": "{node_modules/**,tests/**,docs/**,postman/**,.github/**}"
+    }
+  },
+  "routes": [
+    {
+      "src": "/build/assets/(.*)",
+      "dest": "/build/assets/$1",
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable",
+        "x-content-type-options": "nosniff"
+      }
+    },
+    {
+      "src": "/(favicon\\.ico|robots\\.txt)",
+      "dest": "/$1"
+    },
+    {
+      "src": "/(?:\\.env(?:\\..*)?|\\.git(?:/.*)?|vendor(?:/.*)?|storage(?:/.*)?|bootstrap(?:/.*)?|composer\\.(?:json|lock)|package(?:-lock)?\\.json|index\\.php|\\.htaccess|api/index\\.php)",
+      "status": 404
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.php"
+    }
+  ]
+}

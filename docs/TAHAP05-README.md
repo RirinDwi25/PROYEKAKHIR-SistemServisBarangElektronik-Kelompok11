@@ -1,0 +1,159 @@
+# ServiceHub — Tahap 05: Inventory Spare Part
+
+Sistem Informasi Servis Barang Elektronik · Proyek Akhir UAS Praktikum PBWL · Kelompok 11.
+
+Repository target: `PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11`  
+Anggota: [isi nama anggota Kelompok 11]  
+Repository URL: [belum tersedia]  
+Hosting: [belum dideploy; isi URL aktual pada tahap 12]
+
+Tahap 05 kumulatif: fondasi 15 tabel bisnis, autentikasi/RBAC, dashboard, serta CRUD pelanggan, kategori barang, perangkat elektronik, jenis layanan, dan manajemen akun teknisi. Workflow servis tersedia dari pengajuan hingga completed. Inventory spare part tersedia dalam source code, termasuk mutasi, kebutuhan dan pemakaian servis serta pengembalian. Pembayaran, penyerahan barang, REST API, SPA dan deployment belum tersedia sebagai fitur operasional. Statistik dan data daftar bersumber dari database; seeder lokal menyediakan data fiktif.
+
+## Persyaratan
+
+Windows, Laragon, PHP 8.4, Composer 2, Node.js 22.12+ pada major 22, MySQL. Aktifkan PHP `pdo_mysql`, `mbstring`, `openssl`, `curl`, `fileinfo`, `dom`, `xml`, `ctype`, `tokenizer`, `zip` (disarankan). Untuk test default, aktifkan `pdo_sqlite` dan `sqlite3`; PostgreSQL lokal memerlukan `pdo_pgsql`.
+
+## A. Instalasi baru
+
+Ekstrak ZIP ke `C:\laragon\www\servicehub` (file `artisan` harus langsung di dalamnya). Buka Laragon, Start All; buka terminal PowerShell VS Code di folder tersebut.
+
+```powershell
+cd C:\laragon\www\servicehub
+php -v
+composer --version
+node -v
+npm.cmd -v
+```
+
+Buat database melalui phpMyAdmin (gunakan database berbeda jika sudah berisi aplikasi lain):
+
+```sql
+CREATE DATABASE IF NOT EXISTS servicehub CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+```powershell
+Copy-Item .env.example .env
+composer validate --no-check-lock
+composer install
+composer check-platform-reqs
+php artisan key:generate
+php artisan config:clear
+php artisan migrate
+php artisan db:seed
+npm.cmd install
+npm.cmd run build
+php artisan route:list
+php artisan serve
+```
+
+Jalankan perintah satu per satu dan berhenti jika ada error. Default `.env` menggunakan `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=servicehub`, `DB_USERNAME=root`, `DB_PASSWORD=`. Sesuaikan port/password sesuai Laragon. Buka http://127.0.0.1:8000. Jika pakai virtual host, document root harus `public/`.
+
+## B. Upgrade dari Tahap 04 tanpa menghapus data
+
+1. Stop server (`Ctrl+C`), backup folder dan export database `servicehub` melalui phpMyAdmin.
+2. Rename folder lama, misalnya `servicehub-tahap04-backup`. Ekstrak ZIP Tahap 05 ke `C:\laragon\www\servicehub`. Pastikan `artisan` berada di root. Salin `.env` lama (APP_KEY dan DB tetap); bila tersedia salin `composer.lock` dan `package-lock.json` yang dihasilkan dari Tahap 04. Jangan commit `.env`.
+3. Start All Laragon, buka PowerShell di folder baru, jalankan satu per satu:
+
+```powershell
+composer install
+composer check-platform-reqs
+php artisan config:clear
+php artisan migrate
+php artisan db:seed --class=PermissionSeeder
+php artisan db:seed --class=RoleSeeder
+php artisan permission:cache-reset
+npm.cmd install
+npm.cmd run build
+php artisan route:list --path=inventory
+php artisan route:list --path=servis
+php artisan serve
+```
+
+Tidak ada dependency baru. Tahap 05 menambah satu migration audit inventory; jalankan `php artisan migrate` sebelum memakai inventory atau detail servis. `PermissionSeeder` menambah permission baru; `RoleSeeder` menyelaraskan permission role dengan `config/servicehub.php`, sehingga pemberian permission role manual di luar konfigurasi akan disetel kembali. Tidak mengubah role/status akun atau data bisnis. Permission langsung pada akun tidak disetel ulang. Jangan jalankan `migrate:fresh` atau demo seeder pada database yang sudah digunakan. Jika instalasi baru gunakan bagian A (termasuk `db:seed`). Jika lockfile tidak tersedia, instalasi pertama akan menghasilkan lockfile; pertahankan untuk tahap berikutnya. Jangan jalankan generator Breeze pada proyek ini.
+
+## Master data dan alur penggunaan
+
+| Halaman | Akses standar |
+|---|---|
+| `/master/customers` | Admin dan Staff: kelola pelanggan |
+| `/master/categories` | Admin: CRUD; Staff: baca |
+| `/master/devices` | Admin/Staff: semua; Customer: perangkat miliknya |
+| `/master/service-types` | Admin: CRUD; Staff: baca |
+| `/admin/users?role=technician` | Admin: kelola akun teknisi melalui manajemen pengguna |
+
+Admin/Staff dapat membuat pelanggan walk-in tanpa akun. Pelanggan terdaftar dibuat lewat registrasi dan tidak dapat dihubungkan ke histori walk-in melalui master data. Tambahkan barang dengan pemilik dan kategori valid. Customer membuat barang melalui portal **Barang saya**; pemilik ditentukan server. Saat edit, kepemilikan tidak dapat dipindahkan. Staff tidak dapat menulis kategori/harga tanpa permission khusus (`categories.manage`/`services.manage`). Penghapusan dilakukan dari halaman Detail dengan konfirmasi; data terkait histori dan relasi dilindungi. Layanan berhistori dapat dinonaktifkan tanpa menghapus harga snapshot. Daftar mendukung pencarian, filter, sorting dan 10/25/50 data per halaman.
+
+## Transaksi dan workflow servis (Tahap 04)
+
+- `/servis`: daftar transaksi berdasarkan role dan kepemilikan. `/servis/create`: customer mengajukan perangkat miliknya; staff menerima perangkat langsung (walk-in atau pelanggan terdaftar) yang sudah ada di master data. Tambah pelanggan dan perangkat melalui master terlebih dahulu. Satu perangkat hanya boleh memiliki satu transaksi aktif.
+- Staff menerima pengajuan pending. Admin/staff menugaskan teknisi aktif. Teknisi yang ditugaskan memulai diagnosis, mencatat diagnosis, mengajukan estimasi jasa/spare part dari master aktif, lalu menunggu keputusan pelanggan.
+- Customer terdaftar hanya menyetujui/menolak miliknya; staff mencatat keputusan pelanggan walk-in dengan catatan wajib. Penolakan mengembalikan transaksi ke diagnosing. Estimasi baru selalu memerlukan persetujuan ulang, termasuk ketika pekerjaan sedang berlangsung. Harga dihitung server dalam satuan sen (decimal dua tempat), snapshot per versi; jumlah maksimal 100 per item, 20 item berbeda.
+- Teknisi memulai pekerjaan setelah versi terbaru disetujui, mencatat progres dan hasil pengecekan akhir, lalu menandai completed. Penyerahan dan pembayaran belum tersedia. Status delivered dari demo tetap dipertahankan sebagai histori, bukan action yang dapat dilakukan.
+- Customer boleh membatalkan pengajuan pending; admin/staff boleh membatalkan sebelum pekerjaan dimulai, selama belum ada pemakaian atau pembayaran yang diproses. Alasan wajib. Jika pekerjaan sudah dimulai, bahkan saat estimasi sedang direvisi, pembatalan ditolak hingga prosedur pembatalan dan pembayaran lanjutan tersedia. Tidak ada penghapusan order.
+- `/tracking`: masukkan nomor tiket dan kode acak privat 64 karakter hex melalui POST. Kode ditampilkan sekali saat pembuatan/penerbitan ulang, disimpan sebagai hash SHA-256 pada order; flash session sementara membawa kode untuk satu tampilan. Staff menyerahkannya hanya kepada pemilik yang telah diverifikasi secara operasional. Admin, staff dan customer pemilik dapat menerbitkan ulang; kode lama langsung tidak berlaku. Demo lama belum punya kode, gunakan tombol penerbitan ulang. Publik hanya melihat tiket, status dan tanggal perubahan status; tidak melihat nama, diagnosis, keluhan, catatan atau biaya. Lookup dibatasi 10 percobaan per menit per IP untuk tamu (dan per akun untuk pengguna login, sesuai middleware Laravel). Jangan memasukkan kode pada URL atau log request.
+- Detail, persetujuan, penerimaan, penugasan, diagnosis, dan progres menggunakan named routes dengan Policy dan izin per aksi. Tidak ada endpoint penyerahan barang atau update status bebas.
+
+## Inventory spare part (Tahap 05)
+
+- Admin: menu **Inventory spare part** (`/inventory/parts`), tambah master dengan stok awal nol, catat masuk/keluar dengan alasan, lihat histori, ubah harga dan minimum. Kode dinormalisasi huruf besar. Hapus hanya master tanpa stok dan tanpa histori/relasi; selain itu nonaktifkan. Mutasi administratif pada master nonaktif diizinkan untuk rekonsiliasi. Staff: hanya lihat daftar, harga jual dan ketersediaan, bukan harga beli atau histori mutasi.
+- Teknisi: buka transaksi yang ditugaskan; ajukan kebutuhan dengan **Ajukan / revisi kebutuhan spare part** pada detail servis. Tambahkan spare part pada estimasi, tunggu persetujuan versi terbaru, lalu mulai/lanjutkan perbaikan. Pengajuan bukan reservasi stok. Catat pemakaian fisik per rincian estimasi di status `in_progress`; jumlah total bersih tidak boleh melebihi jumlah disetujui atau stok tersedia. Komponen nonaktif tidak bisa dipakai. Snapshot harga diambil dari rincian estimasi disetujui, bukan harga request atau harga master terkini.
+- Jika kebutuhan meningkat atau berubah, gunakan revisi estimasi. Semua revisi memerlukan persetujuan ulang. Rincian spare part yang sudah dipakai dan belum dikembalikan tidak boleh dihilangkan/dikurangi di bawah jumlah pemakaian; harga satuan yang telah dipakai tetap dipertahankan untuk komponen tersebut pada revisi. Pemakaian baru ditolak sampai versi baru disetujui dan pengerjaan dimulai lagi.
+- Admin dapat mengembalikan seluruh satu catatan pemakaian yang belum dikembalikan, apabila barang memang layak masuk stok, dengan alasan wajib. Hanya transaksi sebelum completed/delivered/cancelled dan belum memiliki tagihan; catatan lama tidak dihapus. Pengembalian parsial, refund, pengembalian barang rusak dan pembatalan setelah kerja dimulai tidak termasuk tahap ini.
+- Mutasi memakai database transaction + row lock; UUID per operasi mencegah replay request yang sama, dan pengembalian penuh hanya sekali per catatan. Referensi berbeda dianggap operasi baru yang tetap dibatasi stok dan estimasi. Tidak ada supplier, procurement, reservasi stok atau pembayaran baru.
+- Untuk tahap pembayaran kelak gunakan `ServiceOrder::netUsages()` (bukan seluruh `usages()` atau pivot mentah) supaya komponen yang sudah dikembalikan tidak masuk tagihan. Catatan demo lama tidak diubah.
+
+## Akun demo lokal
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@servicehub.test | ServiceHubDemo!2026 |
+| Staff | staff@servicehub.test | ServiceHubDemo!2026 |
+| Technician | technician@servicehub.test | ServiceHubDemo!2026 |
+| Customer | customer@servicehub.test | ServiceHubDemo!2026 |
+
+Login: `/login`. Daftar: `/register`. Dashboard umum: `/dashboard` mengarahkan ke dashboard role. Profil: `/profile`. Manajemen pengguna hanya admin: `/admin/users`. Password demo hanya untuk lokal; tidak digunakan pada production. Gunakan password sendiri untuk registrasi atau akun baru. Akun nonaktif tidak dapat login. Admin tidak dapat mengubah akses dirinya sendiri. Pelanggan tidak dapat dipromosikan menjadi akun internal; buat akun internal terpisah jika dibutuhkan.
+
+## Dependency dan Breeze
+
+`laravel/framework ^13.0`, `laravel/breeze ^2.4.2` (dev), `spatie/laravel-permission ^8.0`, PHP 8.4; Vite 7 dan Tailwind 3.4 dipertahankan. Metadata package menunjukkan dukungan Laravel 13. Resolusi dependency nyata, termasuk composer.lock, belum dapat diperiksa di lingkungan pembuat ZIP. Jangan menggunakan `--ignore-platform-reqs`.
+
+Breeze adalah generator scaffolding; file autentikasi pada ZIP ini disusun mengikuti arsitektur Breeze Blade (AuthenticatedSessionController, LoginRequest, RegisteredUserController, routes/auth.php) dan disesuaikan dengan kebutuhan ServiceHub. Package dideklarasikan, tetapi perintah `breeze:install blade` belum bisa dieksekusi di lingkungan pembuat ZIP. **Jangan menjalankan `breeze:install` pada proyek kumulatif ini**, karena generator dapat menimpa file yang sudah disesuaikan. Untuk membuktikan proses instalasi scaffold sesuai modul, jalankan generator pada proyek Laravel 13 sementara yang terpisah, lalu bandingkan dengan file ServiceHub. Reset password melalui email, verifikasi email, dan penghapusan akun mandiri tidak termasuk target Tahap 02. Migration Spatie memakai schema default non-teams yang setara dengan kebutuhan package; jangan publish migration Spatie duplikat.
+
+## Pengujian
+
+```powershell
+php artisan config:clear
+php artisan test
+```
+
+Default menggunakan SQLite memory, session/cache array. TestCase menolak database non-test dan DB_URL. Untuk lintas MySQL/PostgreSQL, gunakan server lokal dan database kosong khusus `servicehub_test`; contoh lihat `docs/TAHAP01-README.md`. Jangan menjalankan test terhadap database kerja atau Supabase production. Pastikan `php artisan route:list` sukses dan `public/build/manifest.json` terbentuk.
+
+Skenario manual: buka `/login`, login masing-masing role, cek dashboard dan menu; coba akses `/admin/users` sebagai staff (403); registrasi customer baru, cek hubungan `customers.user_id`; ubah profil dan password; admin buat akun staff baru, nonaktifkan dan coba login; admin tidak boleh menonaktifkan/mengubah role sendiri; customer tidak boleh melihat data pelanggan lain. Coba lima login salah lalu login benar (sementara ditolak); tunggu cooldown. Uji remember me menggunakan browser asli. Untuk CRUD: sebagai admin buat kategori dan jenis layanan; sebagai staff buat pelanggan walk-in dan perangkat; periksa filter dan pagination; sebagai customer buat perangkat sendiri dan coba akses perangkat customer lain (403); staff harus ditolak saat POST/PATCH/DELETE kategori dan layanan; data yang memiliki histori tidak dapat dihapus. Jalankan `php artisan test --filter=MasterDataTest` untuk fokus pengujian tahap ini. Hasil aktual dan keterbatasan lihat `docs/TESTING.md`.
+
+Untuk Tahap 04, jalankan `php artisan test --filter=ServiceWorkflowTest` dan `php tests/static/service-status.php`. Skenario manual: customer mengajukan perangkat baru, staff menerima dan menugaskan teknisi, teknisi diagnosis/estimasi, customer menyetujui, teknisi mulai/catat progres/selesai. Coba penolakan, revisi, pembatalan sebelum mulai dan pelanggaran akses. Coba tracking tanpa kode, dengan kode yang salah, dan kode valid; rotasi lalu uji kode lama. Uji bahwa barang completed tidak bisa diserahkan melalui aplikasi.
+
+Untuk Tahap 05: `php tests/static/stock-math.php` dan `php artisan test --filter=InventoryTest`. Uji stok masuk/keluar, duplikat request, penggunaan pada estimasi disetujui, stok kurang, pengembalian dan revisi. Pengujian concurrency nyata wajib memakai database test MySQL/PostgreSQL, bukan SQLite. Lihat `docs/TAHAP05-CHANGES.md` dan `docs/TESTING.md`.
+
+## Dokumentasi
+
+- `docs/TAHAP05-CHANGES.md`: implementasi inventory dan pemetaan modul.
+- `docs/TAHAP04-README.md`, `docs/TAHAP04-TESTING.md`: arsip tahap sebelumnya.
+
+- `docs/TAHAP04-CHANGES.md`: workflow, keputusan, permission, route, dan pemetaan modul.
+- `docs/TAHAP03-README.md`, `docs/TAHAP03-TESTING.md`: arsip tahap sebelumnya.
+
+- `docs/TAHAP03-CHANGES.md`: fitur, keputusan, permission, daftar route dan pemetaan Modul 1–3, 5–6.
+- `docs/TAHAP02-README.md` dan `docs/TAHAP02-TESTING.md`: arsip sebelumnya.
+
+- `docs/TAHAP02-CHANGES.md`: arsitektur, scope, keputusan dan pemetaan materi.
+- `docs/TESTING.md`: hasil aktual dan batasan runtime.
+- `docs/FILES.md`: daftar file kumulatif.
+- `docs/ERD.md`: ERD bisnis dari Tahap 01; tambahan RBAC di `docs/TAHAP02-CHANGES.md`.
+- `docs/MODUL-1-2.md`: pemetaan fondasi.
+- `docs/TAHAP01-*`: arsip catatan tahap sebelumnya.
+
+## Catatan keamanan
+
+Login dibatasi per email+IP dan rute, sesi diregenerasi, logout menginvalidasi sesi, password menggunakan cast hashed. Guard web dan permission web konsisten. Registrasi memakai transaksi dan tidak mengaitkan histori walk-in. Menu dibatasi `@role`, `@can` dan route dibatasi auth/role/permission/Gate/Policy. Pengubahan role dan status memakai transaksi dan lock pada role admin; admin terakhir tidak bisa diturunkan/nonaktif. Sesi database dicabut saat role berubah/nonaktif; remember token dirotasi. Tidak ada akses penghapusan user atau permission arbitrer. Policy kepemilikan servis sudah disiapkan; dashboard juga query-scoped. Proteksi API, audit keamanan menyeluruh dan deployment merupakan tahap selanjutnya. Tahap 03 menambah Policy untuk setiap resource, validasi relasi, allowlist sorting, ownership scope dan FK sebagai perlindungan penghapusan.
+
+Pada production nanti gunakan `APP_DEBUG=false`, HTTPS, `SESSION_SECURE_COOKIE=true`, session database dan kredensial lingkungan terpisah. Jangan gunakan seeder demo, jangan commit `.env`, vendor, node_modules, log atau kredensial. Setup admin production akan dilakukan secara terkontrol pada tahap deploy.

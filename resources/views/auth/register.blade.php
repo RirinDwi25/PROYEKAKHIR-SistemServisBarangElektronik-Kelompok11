@@ -1,0 +1,5 @@
+@extends('layouts.public')
+@section('title','Registrasi pelanggan')
+@section('content')
+<section class="max-w-lg mx-auto px-5 py-12"><x-card><h1 class="text-2xl font-extrabold text-slate-900">Buat akun pelanggan</h1><p class="mt-2 mb-6">Satu akun untuk mengakses informasi servis milikmu.</p><x-flash/><x-form :action="route('register.store')" class="space-y-4"><x-input name="name" label="Nama lengkap" required autocomplete="name"/><x-input name="email" label="Email" type="email" required autocomplete="email"/><x-input name="phone" label="Nomor telepon" type="tel" required autocomplete="tel"/><x-textarea name="address" label="Alamat (opsional)"/><x-input name="password" label="Password (minimal 8 karakter)" type="password" required autocomplete="new-password"/><x-input name="password_confirmation" label="Konfirmasi password" type="password" required autocomplete="new-password"/><x-button class="w-full">Daftar pelanggan</x-button></x-form><p class="mt-5 text-center">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-royal">Masuk</a></p></x-card></section>
+@endsection

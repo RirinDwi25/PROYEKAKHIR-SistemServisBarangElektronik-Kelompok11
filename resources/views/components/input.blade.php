@@ -1,0 +1,4 @@
+@props(['name','label','type'=>'text','value'=>null,'required'=>false])
+<div><label for="{{ $name }}" class="block text-sm font-semibold text-slate-700 mb-1.5">{{ $label }} @if($required)<span class="text-red-600">*</span>@endif</label>
+<input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" @if($type!=='password') value="{{ is_scalar(old($name,$value)) ? old($name,$value) : '' }}" @endif @required($required) @if($errors->has($name)) aria-invalid="true" aria-describedby="{{ $name }}-error" @endif {{ $attributes->class(['w-full rounded-lg border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-royal/30 focus:border-royal',$errors->has($name)?'border-red-500':'border-slate-300']) }}>
+@error($name)<p id="{{ $name }}-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div>

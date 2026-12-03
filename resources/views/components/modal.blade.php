@@ -1,0 +1,2 @@
+@props(['id','title'])
+<dialog id="{{ $id }}" class="w-full max-w-lg rounded-xl p-6 shadow-xl backdrop:bg-slate-900/60" aria-labelledby="{{ $id }}-title"><div class="flex items-center justify-between gap-4 mb-4"><h2 id="{{ $id }}-title" class="font-bold text-lg">{{ $title }}</h2><button type="button" data-dialog-close class="text-slate-500 px-2 py-1" aria-label="Tutup">&times;</button></div>{{ $slot }}</dialog>

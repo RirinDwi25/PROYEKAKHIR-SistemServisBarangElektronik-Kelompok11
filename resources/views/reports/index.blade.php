@@ -1,0 +1,12 @@
+@extends('layouts.internal')
+@section('title','Laporan')
+@section('content')
+<div class="mb-5"><p class="text-royal font-bold text-xs uppercase tracking-widest">Laporan operasional</p><h1 class="text-2xl font-bold mt-2">{{ $types[$type] }}</h1><p class="text-sm text-slate-500 mt-1">{{ $note }}</p></div>
+<div class="print:hidden"><nav class="flex gap-2 flex-wrap mb-4">@foreach($types as $key=>$title)<x-button :href="route('reports.index',['type'=>$key,'from'=>$filter['from'],'to'=>$filter['to']])" :variant="$type===$key?'primary':'secondary'">{{ $title }}</x-button>@endforeach</nav>
+<x-card class="mb-5"><x-form :action="route('reports.index')" method="GET" class="flex flex-wrap gap-3 items-end"><input type="hidden" name="type" value="{{ $type }}"><x-input type="date" name="from" label="Dari tanggal" :value="$filter['from']" required/><x-input type="date" name="to" label="Sampai tanggal" :value="$filter['to']" required/><x-select name="status" label="Status" :options="[''=>'Semua']+$statuses" :value="$filter['status']"/><x-button>Terapkan</x-button><x-button :href="route('reports.index',['type'=>$type])" variant="secondary">Reset</x-button></x-form><div class="flex gap-2 flex-wrap mt-4"><x-button :href="route('reports.index',$filter+['format'=>'csv'])" variant="secondary">Ekspor CSV</x-button><x-button :href="route('reports.index',$filter+['format'=>'print'])" variant="secondary">Versi cetak</x-button>@if($print)<x-button type="button" data-print>Cetak laporan</x-button>@endif</div></x-card></div>
+<p class="text-sm text-slate-500 mb-3">Periode {{ $filter['from'] }} — {{ $filter['to'] }} · Status: {{ $statuses[$filter['status']]??'Semua' }}</p>
+<div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-5">@foreach($summary as $label=>$value)<x-card><p class="text-sm text-slate-500">{{ $label }}</p><p class="font-bold text-xl mt-2">{{ str_contains($label,'(Rp)')?'Rp'.number_format((float)$value,2,',','.'):number_format((float)$value,0,',','.') }}</p></x-card>@endforeach</div>
+@if($print)<p class="mb-3 text-sm text-slate-500">Versi cetak dibatasi 1.000 baris pertama. Ekspor CSV untuk seluruh baris.</p>@endif
+<x-table :headings="$headings">@forelse($rows as $row)<tr>@foreach($map($row) as $value)<td class="p-3 whitespace-nowrap">{{ $value }}</td>@endforeach</tr>@empty<tr><td colspan="{{ count($headings) }}"><x-empty-state title="Tidak ada data pada filter ini"/></td></tr>@endforelse</x-table>
+@if(!$print)<x-pagination :paginator="$rows"/>@endif
+@endsection

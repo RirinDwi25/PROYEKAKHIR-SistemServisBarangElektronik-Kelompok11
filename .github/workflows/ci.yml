@@ -1,0 +1,127 @@
+name: ServiceHub CI and staged deployment
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stage_production:
+        description: 'Stage production deployment only (no domain promotion)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Test (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, mysql, pgsql]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-only
+          MYSQL_DATABASE: servicehub_test
+          MYSQL_USER: servicehub_test
+          MYSQL_PASSWORD: ci-test-only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: servicehub_test
+          POSTGRES_PASSWORD: ci-test-only
+          POSTGRES_DB: servicehub_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd="pg_isready -U servicehub_test -d servicehub_test"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      SERVICEHUB_TEST_DB_PASSWORD: ci-test-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require genuine committed lockfiles
+        run: |
+          test -s composer.lock
+          test -s package-lock.json
+          git ls-files --error-unmatch composer.lock package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, xml, xmlwriter, curl, fileinfo, pdo_sqlite, sqlite3, pdo_mysql, pdo_pgsql, openssl, sodium, intl, zip
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Validate PHP baseline and install locked PHP dependencies
+        run: |
+          php -r 'exit(version_compare(PHP_VERSION,"8.4.27","<") ? 1 : 0);'
+          composer validate --strict
+          composer install --no-interaction --prefer-dist --no-progress
+          composer check-platform-reqs
+          composer audit --locked
+      - name: Install locked frontend dependencies and build
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run build
+          node scripts/check-vite.mjs
+      - name: List routes and run isolated tests
+        run: |
+          php artisan config:clear
+          php artisan route:list
+          case '${{ matrix.database }}' in
+            sqlite) php artisan test ;;
+            mysql) php vendor/bin/phpunit --configuration=phpunit.mysql.xml ;;
+            pgsql) php vendor/bin/phpunit --configuration=phpunit.pgsql.xml ;;
+            *) exit 1 ;;
+          esac
+      - name: Standalone regression tests
+        run: |
+          for f in tests/static/*.php; do php "$f" || exit 1; done
+          for f in tests/static/*.mjs; do node "$f" || exit 1; done
+  stage:
+    name: Stage only after all CI tests pass
+    needs: [test]
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.stage_production == true && needs.test.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production-staging
+    concurrency:
+      group: servicehub-production-staging
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install reviewed exact Vercel CLI version
+        env:
+          CLI_VERSION: ${{ vars.VERCEL_CLI_VERSION }}
+        run: |
+          [[ "$CLI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Set VERCEL_CLI_VERSION to a reviewed exact version.'; exit 1; }
+          npm install --global "vercel@$CLI_VERSION"
+      - name: Create staged production deployment (do not assign domain)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          test -n "$VERCEL_TOKEN" && test -n "$VERCEL_ORG_ID" && test -n "$VERCEL_PROJECT_ID"
+          vercel deploy --prod --skip-domain --yes --token "$VERCEL_TOKEN"
+          echo 'Verify staged URL and this commit; promote manually only after verification.'

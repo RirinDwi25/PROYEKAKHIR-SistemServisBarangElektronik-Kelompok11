@@ -1,0 +1,7 @@
+@extends(auth()->user()->hasRole('customer')?'layouts.customer':'layouts.internal')
+@section('title','Pembayaran')
+@section('content')
+<h1 class="text-2xl font-bold mb-2">Pembayaran</h1><p class="text-slate-500 mb-5">Daftar tagihan servis. Pembayaran manual, tanpa payment gateway.</p>
+<x-card class="mb-4"><x-form :action="route('payments.index')" method="GET" class="flex flex-wrap gap-3 items-end"><x-input name="q" label="Nomor tiket / invoice" :value="request('q')"/><x-select name="status" label="Status" :options="[''=>'Semua','unpaid'=>'Belum lunas','pending_verification'=>'Menunggu verifikasi','paid'=>'Lunas']" :value="request('status')"/><x-button>Terapkan</x-button><x-button :href="route('payments.index')" variant="secondary">Reset</x-button></x-form></x-card>
+<x-table :headings="['Invoice','Tiket','Barang','Total','Status','Aksi']">@forelse($payments as $p)<tr><td class="p-3">{{ $p->invoice_number }}</td><td class="p-3">{{ $p->order->ticket_number }}</td><td class="p-3">{{ $p->order->device->brand }} {{ $p->order->device->model }}</td><td class="p-3">Rp{{ number_format((float)$p->amount,2,',','.') }}</td><td class="p-3"><x-badge :tone="$p->status==='paid'?'success':($p->status==='pending_verification'?'warning':'neutral')">{{ $p->status }}</x-badge></td><td class="p-3"><a class="text-royal font-semibold" href="{{ route('payments.show',$p->order) }}">Detail</a></td></tr>@empty<tr><td colspan="6"><x-empty-state title="Belum ada tagihan"/></td></tr>@endforelse</x-table><x-pagination :paginator="$payments"/>
+@endsection

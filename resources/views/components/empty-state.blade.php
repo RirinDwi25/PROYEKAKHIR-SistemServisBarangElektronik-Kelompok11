@@ -1,0 +1,2 @@
+@props(['title'=>'Belum ada data','description'=>'Data akan tampil ketika tersedia.'])
+<div class="py-10 px-4 text-center"><div class="mx-auto mb-3 grid place-items-center h-12 w-12 rounded-xl bg-slate-100 text-slate-500"><x-icon name="inbox" class="w-6 h-6"/></div><p class="font-semibold text-slate-800">{{ $title }}</p><p class="text-sm text-slate-500 mt-1">{{ $description }}</p>{{ $slot }}</div>
