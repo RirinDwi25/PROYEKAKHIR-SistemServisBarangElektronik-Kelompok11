@@ -7,7 +7,11 @@ use Illuminate\Support\Facades\Auth;
 class AuthenticatedSessionController extends Controller {
  public function create() { return view('auth.login'); }
  public function store(LoginRequest $request) {
-  $request->authenticate(); $request->session()->regenerate();
+  error_log('SH_LOGIN_1_START');
+  $request->authenticate();
+  error_log('SH_LOGIN_2_AUTH_OK');
+  $request->session()->regenerate();
+  error_log('SH_LOGIN_3_REGEN_OK');
   return redirect()->intended(route('dashboard'));
  }
  public function destroy(Request $request) {
