@@ -21,7 +21,7 @@
   "routes": [
     {
       "src": "/build/assets/(.*)",
-      "dest": "/build/assets/$1",
+      "dest": "/api/index.php",
       "headers": {
         "cache-control": "public, max-age=31536000, immutable",
         "x-content-type-options": "nosniff"
