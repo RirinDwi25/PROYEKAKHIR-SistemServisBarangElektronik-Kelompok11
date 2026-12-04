@@ -455,11 +455,7 @@ Revisi estimasi memerlukan persetujuan ulang sebelum pengerjaan dapat dilanjutka
 
 Aturan perpindahan status servis terdapat pada `app/Enums/ServiceStatus.php`.
 
-## Entity Relationship Diagram (ERD)
-
-Database ServiceHub menggunakan relasi antartabel untuk mengintegrasikan seluruh proses bisnis.
-
-Relasi utama meliputi:
+## Entity Relationship Diagram (ERD).
 
 - User – Customer – Electronic Device – Service Order.
 - Service Order – Service Diagnostic.
@@ -470,8 +466,6 @@ Relasi utama meliputi:
 - Payment – Payment Proof.
 - User – Role – Permission.
 - User – Personal Access Token.
-
-Disini struktur database didefinisikan melalui 20 file migration Laravel sehingga tidak diperlukan impor database SQL lama untuk instalasi baru.
 
 
 ## Struktur Folder Projek
@@ -501,7 +495,6 @@ servicehub/
 │   └── seeders/
 │
 ├── deploy/
-├── docs/
 ├── postman/
 ├── public/
 │
@@ -636,8 +629,6 @@ Postman Collection:
 
 ## Implementasi Single Page Application (SPA)
 
-ServiceHub mengimplementasikan SPA menggunakan Vue.js dan Inertia.js pada halaman yang membutuhkan interaksi dan pembaruan data secara dinamis.
-
 | Route | Role | Fungsi |
 |---|---|---|
 | /spa/monitoring | Admin dan Staff | Monitoring transaksi servis |
@@ -660,8 +651,6 @@ Implementasi frontend menggunakan Blade untuk halaman konvensional dan Vue.js un
 | Modul 5 | Authentication dan RBAC | Authentication berbasis session, role, permission, dan middleware |
 | Modul 6 | Keamanan Website | CSRF Protection, Gate, Policy, validasi, authorization, dan security hardening |
 | Modul 7 | SPA, CI/CD, dan Deployment | Vue.js, Inertia.js, GitHub Actions, Vercel, dan Supabase |
-
-Seluruh modul tersebut memiliki implementasi pada source code ServiceHub.
 
 
 ## Keamanan Sistem
