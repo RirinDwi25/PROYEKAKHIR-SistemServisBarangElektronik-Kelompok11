@@ -691,5 +691,3 @@ ServiceHub menerapkan beberapa mekanisme keamanan dalam pengelolaan data dan hak
 - Perlindungan formula injection pada ekspor CSV.
 
 File environment, application key, token, password database, dan informasi sensitif lainnya tidak boleh disertakan dalam repository publik.
-
-## Testing
