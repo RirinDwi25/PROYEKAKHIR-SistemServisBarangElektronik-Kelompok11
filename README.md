@@ -3,33 +3,113 @@
 
 **Proyek Akhir UAS Praktikum Pemrograman Berbasis Web Lanjut (PBWL) — Kelompok 11**
 
-> **Status rilis Tahap 12:** paket source kumulatif final, belum siap dinyatakan sepenuhnya layak dikumpulkan. Lockfile asli, hasil PHPUnit, build aktual, CI, dan hosting terverifikasi masih belum tersedia. Lihat [laporan testing](docs/TESTING-REPORT.md) dan [checklist rilis](docs/FINAL-AUDIT.md).
+## Identitas Kelompok
 
 | Informasi | Isi |
 |---|---|
 | Aplikasi | ServiceHub |
 | Kelompok | 11 |
-| Mata kuliah | Praktikum Pemrograman Berbasis Web Lanjut |
-| Anggota | [Isi daftar nama dan NIM seluruh anggota Kelompok 11 sebelum pengumpulan] |
-| Repository | [PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11](https://github.com/RirinDwi25/PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11) — URL yang telah diberikan pengguna, belum diverifikasi akses/commit terbaru |
-| Hosting | [Isi URL Vercel aktual setelah deployment terverifikasi; belum tersedia] |
+| Mata Kuliah | Praktikum Pemrograman Berbasis Web Lanjut |
+| Anggota 1 | Ririn Dwi Ariyanti (250441100111) |
+| Anggota 2 | Zainul Akbar (250441100132) |
+| Repository | [PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11](https://github.com/RirinDwi25/PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11.git) |
+| Deployment | [ServiceHub](https://servicehub-kelompok11.vercel.app/) |
 
-## Deskripsi dan fitur utama
-Aplikasi pengelolaan jasa servis elektronik yang mengintegrasikan data pelanggan, barang, teknisi, diagnosis, estimasi, pemakaian komponen, pembayaran dan penyerahan. Aplikasi memakai MPA Blade dan SPA Vue/Inertia dengan desain Simple Industrial Tech Dashboard: navy #1E293B, biru #2563EB, oranye #F59E0B, background #F8FAFC, font Plus Jakarta Sans. Tampilan browser belum diverifikasi.
+## Deskripsi Aplikasi
 
-- Authentication session, registrasi customer, RBAC empat role, pengelolaan akun aktif/nonaktif, profil.
-- CRUD pelanggan, kategori, perangkat dan layanan; teknisi melalui akun internal.
-- Pengajuan, penerimaan walk-in, penugasan, diagnosis, estimasi berversi, persetujuan, pengerjaan, pembatalan, tracking privat dan histori.
-- Master inventory, mutasi stok, permintaan/pemakaian dan pengembalian komponen, snapshot harga dan peringatan stok minimum.
-- Tagihan otomatis, pembayaran tunai/transfer/QRIS manual, bukti privat, verifikasi staff, koreksi admin, cetak invoice dan serah terima setelah lunas.
-- Dashboard empat role dan grafik Chart.js, laporan transaksi/pendapatan/inventory/pemakaian/performa teknisi dengan filter, cetak dan CSV.
-- REST API v1 Sanctum dengan CRUD perangkat, Postman, Fetch API; SPA monitoring, Kanban dan tracking.
-- GitHub Actions matrix database dan konfigurasi Vercel/Supabase dengan staged deployment.
+ServiceHub merupakan sistem informasi berbasis website yang dikembangkan untuk membantu pengelolaan jasa servis barang elektronik secara terintegrasi, mulai dari pengajuan servis, penerimaan barang, penugasan teknisi, diagnosis kerusakan, estimasi biaya, pengerjaan, pembayaran, hingga penyerahan barang kepada pelanggan.
 
-Daftar ini merupakan fitur yang memiliki source, bukan klaim bahwa semua fitur sudah lulus uji runtime.
+Aplikasi ini bertujuan untuk mempermudah pencatatan barang masuk dan keluar, meningkatkan keteraturan administrasi servis, serta membantu pengelolaan transaksi dan pembayaran agar lebih transparan dan sistematis. Pelanggan juga dapat mengetahui perkembangan servis dan estimasi biaya perbaikan melalui sistem tracking yang tersedia.
 
-## Role dan permission
-| Role | Akses utama | Batas penting |
+ServiceHub menggunakan pendekatan hybrid dengan menggabungkan Multi Page Application (MPA) berbasis Laravel Blade dan Single Page Application (SPA) berbasis Vue.js dan Inertia.js.
+
+## Fitur Utama
+
+### Authentication dan Authorization
+
+- Login dan logout.
+- Registrasi akun customer.
+- Pengelolaan profil dan password.
+- Role-Based Access Control (RBAC).
+- Pengelolaan akun aktif dan nonaktif.
+- Pembatasan akses berdasarkan role dan permission.
+
+### Master Data
+
+- Pengelolaan data pelanggan.
+- Pengelolaan kategori barang elektronik.
+- Pengelolaan perangkat elektronik.
+- Pengelolaan jenis layanan servis.
+- Pengelolaan akun pengguna internal dan teknisi.
+- Pengelolaan data spare part.
+
+### Manajemen Servis
+
+- Pengajuan servis oleh customer.
+- Pencatatan servis pelanggan walk-in oleh staff.
+- Penerimaan barang elektronik.
+- Pembuatan nomor tiket servis.
+- Penugasan teknisi.
+- Diagnosis kerusakan.
+- Pembuatan dan revisi estimasi biaya.
+- Persetujuan atau penolakan estimasi.
+- Pencatatan progres pengerjaan.
+- Pembatalan dan penyelesaian servis.
+- Tracking dan riwayat status servis.
+
+### Manajemen Inventory
+
+- Pengelolaan data spare part.
+- Pencatatan stok masuk dan keluar.
+- Pencatatan penggunaan spare part.
+- Pengembalian spare part.
+- Pencatatan harga komponen.
+- Peringatan stok minimum.
+- Riwayat mutasi persediaan.
+
+### Pembayaran dan Invoice
+
+- Pembuatan tagihan secara otomatis.
+- Perhitungan biaya jasa dan spare part.
+- Pembayaran tunai, transfer bank, dan QRIS manual.
+- Unggah bukti pembayaran.
+- Verifikasi pembayaran oleh staff.
+- Koreksi pembayaran oleh admin.
+- Riwayat pembayaran.
+- Cetak invoice.
+- Penyerahan barang setelah pembayaran lunas.
+
+Pembayaran transfer bank dan QRIS menggunakan mekanisme verifikasi manual, bukan integrasi payment gateway otomatis.
+
+### Dashboard dan Laporan
+
+- Dashboard berdasarkan empat role pengguna.
+- Visualisasi data menggunakan Chart.js.
+- Laporan transaksi servis.
+- Laporan pendapatan.
+- Laporan persediaan.
+- Laporan penggunaan spare part.
+- Laporan performa teknisi.
+- Filter laporan berdasarkan periode.
+- Cetak dan ekspor laporan dalam format CSV.
+
+### REST API dan SPA
+
+- REST API versi 1 menggunakan Laravel Sanctum.
+- Token-based authentication.
+- CRUD perangkat elektronik melalui API.
+- Pengujian API menggunakan Postman.
+- Implementasi Fetch API.
+- Monitoring transaksi berbasis SPA.
+- Kanban Board teknisi.
+- Tracking servis pelanggan.
+- Detail transaksi servis.
+
+## Role dan Hak Akses
+
+ServiceHub memiliki empat role pengguna dengan hak akses sesuai tanggung jawab masing-masing.
+
+| Role | Hak Akses Utama | Batasan |
 |---|---|---|
 | Admin | Pengelolaan pengguna, master data, penugasan teknisi, inventory, koreksi pembayaran, dan laporan | Tidak melakukan verifikasi pembayaran sebagai staff dan tidak dapat menonaktifkan admin terakhir |
 | Staff | Pengelolaan pelanggan, perangkat, penerimaan barang, penugasan teknisi, verifikasi pembayaran, dan penyerahan barang | Tidak mengelola role, harga master, atau laporan global |
@@ -391,7 +471,8 @@ Relasi utama meliputi:
 - User – Role – Permission.
 - User – Personal Access Token.
 
-Struktur database didefinisikan melalui 20 file migration Laravel sehingga tidak diperlukan impor database SQL lama untuk instalasi baru.
+Disini struktur database didefinisikan melalui 20 file migration Laravel sehingga tidak diperlukan impor database SQL lama untuk instalasi baru.
+
 
 ## Struktur Folder Projek
 
@@ -469,34 +550,137 @@ servicehub/
 
 | Folder | Fungsi |
 |---|---|
-| 1 Laravel MVC/Blade | routes, controller, Blade components, Vite |
-| 2 Database/Eloquent | migrations, models, factories, seeders, scope, relasi |
-| 3 CRUD/validasi | Resource Controller, Form Request, filter/sorting/pagination |
-| 4 REST API | Api/V1, Sanctum, Postman, Fetch |
-| 5 Auth/RBAC | Breeze-style auth, role/permission Spatie, middleware |
-| 6 Keamanan | Gate/Policy, CSRF, escaping, binding, authorization, hardening |
-| 7 SPA/CI/CD/deploy | Vue/Inertia, GitHub Actions, Vercel, Supabase |
+| app/Models | Model dan relasi database |
+| app/Http/Controllers | Pengelolaan request dan response |
+| app/Http/Requests | Validasi data |
+| app/Http/Middleware | Pemeriksaan authentication dan hak akses |
+| app/Services | Logika bisnis aplikasi |
+| app/Policies | Aturan otorisasi pengguna |
+| app/Enums | Definisi status dan aturan transisi servis |
+| resources/views | Tampilan Blade dan reusable components |
+| resources/js | JavaScript, Vue.js, Inertia.js, dan Fetch API |
+| resources/css | Styling aplikasi |
+| database/migrations | Struktur tabel database |
+| database/seeders | Data awal aplikasi |
+| routes | Routing web dan API |
+| postman | Collection dan environment pengujian API |
+| tests | Unit Test, Feature Test, dan pengujian mandiri |
+| deploy | Konfigurasi database production |
+| docs | Dokumentasi teknis projek |
 
+## Dokumentasi REST API
 
-```powershell
-php artisan test --testsuite=Unit
-php artisan test --testsuite=Feature
-php artisan test
-php vendor/bin/phpunit --configuration=phpunit.mysql.xml
-php vendor/bin/phpunit --configuration=phpunit.pgsql.xml
+ServiceHub menyediakan REST API menggunakan Laravel Sanctum untuk autentikasi dan pertukaran data dalam format JSON.
+
+Base URL:
+
+```text
+http://127.0.0.1:8000/api/v1
 ```
 
-Default SQLite `:memory:`; MySQL/PG harus lokal `servicehub_test` dengan akun `servicehub_test` dan password testing sesuai panduan. Tidak boleh menjalankan PHPUnit atau migrate:fresh terhadap Supabase/DB kerja. Unit/Feature aktual masih NOT RUN; hasil mandiri dan blocker tercatat pada laporan final.
+### Authentication
 
-## GitHub dan deployment
-Gunakan kembali [repository Kelompok 11](https://github.com/RirinDwi25/PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11) yang diberikan pengguna. Clone ke folder terpisah, salin source final yang bersih, commit lockfile asli, push branch kerja dan PR ke main setelah review. Jangan force push atau membuat repo baru tanpa izin. Periksa `.gitignore`, staged files dan riwayat kredensial. GitHub Actions menguji tiga database, audit dependency, build; staged production hanya setelah seluruh CI PASS. Vercel auto-deploy Git dimatikan; promote manual setelah acceptance.
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| POST | /login | Login dan mendapatkan token |
+| POST | /logout | Logout |
+| GET | /me | Mendapatkan profil pengguna |
+| PATCH | /me | Memperbarui profil pengguna |
 
-Supabase: schema privat `servicehub`, maintenance Session pooler 5432 dan runtime Transaction pooler 6543 dengan SSL, role runtime terbatas; migration `--force` saja, seeder permission/role, `php artisan servicehub:admin-create` (production PostgreSQL). APP_KEY production unik, APP_DEBUG=false, session/cache/proof database. Vercel community PHP runtime, static CDN `/build/assets`, scratch `/tmp` untuk sementara, tidak untuk bukti pembayaran. Detail langkah: [DEPLOYMENT-GUIDE.md](docs/DEPLOYMENT-GUIDE.md) dan [PRODUCTION-VERIFICATION.md](docs/PRODUCTION-VERIFICATION.md).
+### Electronic Devices
 
-**Link hosting aktual:** belum tersedia. Isi hanya setelah deploy dan smoke test berhasil. Jangan submit sebagai rilis terverifikasi sebelum CI, acceptance, dan hosting tersedia.
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | /devices | Menampilkan daftar perangkat |
+| POST | /devices | Menambahkan perangkat |
+| GET | /devices/{device} | Menampilkan detail perangkat |
+| PUT/PATCH | /devices/{device} | Memperbarui perangkat |
+| DELETE | /devices/{device} | Menghapus perangkat |
 
-## Dokumen pendukung
-- [ERD](docs/ERD.md) · [Business flow](docs/BUSINESS-FLOW.md) · [Module coverage](docs/MODULE-COVERAGE.md)
-- [API](docs/API-DOCUMENTATION.md) · [Testing](docs/TESTING-REPORT.md) · [Deployment](docs/DEPLOYMENT-GUIDE.md)
-- [Final audit dan checklist](docs/FINAL-AUDIT.md) · [Manifest file](docs/FILES.md)
-- Dokumen Tahap 01–11 dipertahankan sebagai catatan historis; log mentah diagnostik `.txt` dikeluarkan sesuai aturan ZIP final. Rujukan historis ke log lama tidak berarti file tersebut ada di ZIP final.
+### Service Orders
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | /service-orders | Menampilkan daftar transaksi |
+| POST | /service-orders | Membuat pengajuan servis |
+| GET | /service-orders/{order} | Menampilkan detail transaksi |
+| GET | /service-orders/{order}/timeline | Menampilkan riwayat servis |
+| GET | /service-orders/{order}/status | Menampilkan status dan timeline |
+| PATCH | /service-orders/{order}/status | Memperbarui status servis |
+| GET | /service-statuses | Menampilkan daftar status servis |
+
+### Catalog dan Dashboard
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | /categories | Menampilkan kategori elektronik |
+| GET | /categories/{category} | Menampilkan detail kategori |
+| GET | /spare-parts | Menampilkan spare part |
+| GET | /spare-parts/{sparePart} | Menampilkan detail spare part |
+| GET | /dashboard/stats | Menampilkan statistik dashboard |
+
+Endpoint yang membutuhkan autentikasi menggunakan header:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+Akses terhadap resource mengikuti role, permission, policy, dan kepemilikan data pengguna.
+
+Postman Collection:
+
+- [ServiceHub Collection](postman/ServiceHub.postman_collection.json)
+- [ServiceHub Environment](postman/ServiceHub.postman_environment.json)
+
+
+## Implementasi Single Page Application (SPA)
+
+ServiceHub mengimplementasikan SPA menggunakan Vue.js dan Inertia.js pada halaman yang membutuhkan interaksi dan pembaruan data secara dinamis.
+
+| Route | Role | Fungsi |
+|---|---|---|
+| /spa/monitoring | Admin dan Staff | Monitoring transaksi servis |
+| /spa/kanban | Technician | Pengelolaan pekerjaan melalui Kanban Board |
+| /spa/tracking | Customer | Tracking perkembangan servis |
+| /spa/orders/{order} | Pengguna berwenang | Detail transaksi servis |
+
+Selain halaman SPA, terdapat halaman `/klien` yang menggunakan Fetch API untuk melakukan pengelolaan data perangkat elektronik.
+
+Implementasi frontend menggunakan Blade untuk halaman konvensional dan Vue.js untuk halaman yang membutuhkan interaksi dinamis tanpa memuat ulang seluruh halaman.
+
+## Implementasi Modul 1–7 PBWL
+
+| Modul | Materi | Implementasi |
+|---|---|---|
+| Modul 1 | Laravel MVC dan Blade | Routing, controller, Blade Template, reusable components, layout, dan Vite |
+| Modul 2 | Database dan Eloquent ORM | Migration, model, factory, seeder, scope, dan relasi database |
+| Modul 3 | CRUD dan Validasi | Create, Read, Update, Delete, Form Request, filter, sorting, dan pagination |
+| Modul 4 | REST API | API Controller V1, Laravel Sanctum, JSON Response, Postman, dan Fetch API |
+| Modul 5 | Authentication dan RBAC | Authentication berbasis session, role, permission, dan middleware |
+| Modul 6 | Keamanan Website | CSRF Protection, Gate, Policy, validasi, authorization, dan security hardening |
+| Modul 7 | SPA, CI/CD, dan Deployment | Vue.js, Inertia.js, GitHub Actions, Vercel, dan Supabase |
+
+Seluruh modul tersebut memiliki implementasi pada source code ServiceHub.
+
+
+## Keamanan Sistem
+
+ServiceHub menerapkan beberapa mekanisme keamanan dalam pengelolaan data dan hak akses pengguna, antara lain:
+
+- Password hashing.
+- Session-based authentication.
+- Token-based authentication menggunakan Laravel Sanctum.
+- Role-Based Access Control.
+- Middleware authentication dan authorization.
+- CSRF Protection.
+- Validasi data melalui Form Request.
+- Gate dan Policy.
+- Pembatasan akses berdasarkan kepemilikan data.
+- Rate limiting.
+- Validasi file unggahan.
+- Penyimpanan bukti pembayaran secara privat.
+- Penyimpanan kode tracking dalam bentuk hash.
+- Database transaction.
+- Pencatatan riwayat perubahan status dan pembayaran.
+- Perlindungan formula injection pada ekspor CSV.
