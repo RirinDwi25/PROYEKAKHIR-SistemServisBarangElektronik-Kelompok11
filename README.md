@@ -1,128 +1,392 @@
 # ServiceHub
 ### Sistem Informasi Servis Barang Elektronik
+
 **Proyek Akhir UAS Praktikum Pemrograman Berbasis Web Lanjut (PBWL) — Kelompok 11**
 
-> **Status rilis Tahap 12:** paket source kumulatif final, belum siap dinyatakan sepenuhnya layak dikumpulkan. Lockfile asli, hasil PHPUnit, build aktual, CI, dan hosting terverifikasi masih belum tersedia. Lihat [laporan testing](docs/TESTING-REPORT.md) dan [checklist rilis](docs/FINAL-AUDIT.md).
+## Identitas Kelompok
 
-## Identitas kelompok
 | Informasi | Isi |
 |---|---|
 | Aplikasi | ServiceHub |
 | Kelompok | 11 |
-| Mata kuliah | Praktikum Pemrograman Berbasis Web Lanjut |
-| Anggota | [Isi daftar nama dan NIM seluruh anggota Kelompok 11 sebelum pengumpulan] |
-| Repository | [PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11](https://github.com/RirinDwi25/PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11) — URL yang telah diberikan pengguna, belum diverifikasi akses/commit terbaru |
-| Hosting | [Isi URL Vercel aktual setelah deployment terverifikasi; belum tersedia] |
+| Mata Kuliah | Praktikum Pemrograman Berbasis Web Lanjut |
+| Anggota 1 | Ririn Dwi Ariyanti (250441100111) |
+| Anggota 2 | Zainul Akbar (250441100132) |
+| Repository | [PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11](https://github.com/RirinDwi25/PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11.git) |
+| Deployment | [ServiceHub](https://servicehub-kelompok11.vercel.app/) |
 
-## Deskripsi dan fitur utama
-Aplikasi pengelolaan jasa servis elektronik yang mengintegrasikan data pelanggan, barang, teknisi, diagnosis, estimasi, pemakaian komponen, pembayaran dan penyerahan. Aplikasi memakai MPA Blade dan SPA Vue/Inertia dengan desain Simple Industrial Tech Dashboard: navy #1E293B, biru #2563EB, oranye #F59E0B, background #F8FAFC, font Plus Jakarta Sans. Tampilan browser belum diverifikasi.
+## Deskripsi Aplikasi
 
-- Authentication session, registrasi customer, RBAC empat role, pengelolaan akun aktif/nonaktif, profil.
-- CRUD pelanggan, kategori, perangkat dan layanan; teknisi melalui akun internal.
-- Pengajuan, penerimaan walk-in, penugasan, diagnosis, estimasi berversi, persetujuan, pengerjaan, pembatalan, tracking privat dan histori.
-- Master inventory, mutasi stok, permintaan/pemakaian dan pengembalian komponen, snapshot harga dan peringatan stok minimum.
-- Tagihan otomatis, pembayaran tunai/transfer/QRIS manual, bukti privat, verifikasi staff, koreksi admin, cetak invoice dan serah terima setelah lunas.
-- Dashboard empat role dan grafik Chart.js, laporan transaksi/pendapatan/inventory/pemakaian/performa teknisi dengan filter, cetak dan CSV.
-- REST API v1 Sanctum dengan CRUD perangkat, Postman, Fetch API; SPA monitoring, Kanban dan tracking.
-- GitHub Actions matrix database dan konfigurasi Vercel/Supabase dengan staged deployment.
+ServiceHub merupakan sistem informasi berbasis website yang dikembangkan untuk membantu pengelolaan jasa servis barang elektronik secara terintegrasi, mulai dari pengajuan servis, penerimaan barang, penugasan teknisi, diagnosis kerusakan, estimasi biaya, pengerjaan, pembayaran, hingga penyerahan barang kepada pelanggan.
 
-Daftar ini merupakan fitur yang memiliki source, bukan klaim bahwa semua fitur sudah lulus uji runtime.
+Aplikasi ini bertujuan untuk mempermudah pencatatan barang masuk dan keluar, meningkatkan keteraturan administrasi servis, serta membantu pengelolaan transaksi dan pembayaran agar lebih transparan dan sistematis. Pelanggan juga dapat mengetahui perkembangan servis dan estimasi biaya perbaikan melalui sistem tracking yang tersedia.
 
-## Role dan permission
-| Role | Akses utama | Batas penting |
+ServiceHub menggunakan pendekatan hybrid dengan menggabungkan Multi Page Application (MPA) berbasis Laravel Blade dan Single Page Application (SPA) berbasis Vue.js dan Inertia.js.
+
+## Fitur Utama
+
+### Authentication dan Authorization
+
+- Login dan logout.
+- Registrasi akun customer.
+- Pengelolaan profil dan password.
+- Role-Based Access Control (RBAC).
+- Pengelolaan akun aktif dan nonaktif.
+- Pembatasan akses berdasarkan role dan permission.
+
+### Master Data
+
+- Pengelolaan data pelanggan.
+- Pengelolaan kategori barang elektronik.
+- Pengelolaan perangkat elektronik.
+- Pengelolaan jenis layanan servis.
+- Pengelolaan akun pengguna internal dan teknisi.
+- Pengelolaan data spare part.
+
+### Manajemen Servis
+
+- Pengajuan servis oleh customer.
+- Pencatatan servis pelanggan walk-in oleh staff.
+- Penerimaan barang elektronik.
+- Pembuatan nomor tiket servis.
+- Penugasan teknisi.
+- Diagnosis kerusakan.
+- Pembuatan dan revisi estimasi biaya.
+- Persetujuan atau penolakan estimasi.
+- Pencatatan progres pengerjaan.
+- Pembatalan dan penyelesaian servis.
+- Tracking dan riwayat status servis.
+
+### Manajemen Inventory
+
+- Pengelolaan data spare part.
+- Pencatatan stok masuk dan keluar.
+- Pencatatan penggunaan spare part.
+- Pengembalian spare part.
+- Pencatatan harga komponen.
+- Peringatan stok minimum.
+- Riwayat mutasi persediaan.
+
+### Pembayaran dan Invoice
+
+- Pembuatan tagihan secara otomatis.
+- Perhitungan biaya jasa dan spare part.
+- Pembayaran tunai, transfer bank, dan QRIS manual.
+- Unggah bukti pembayaran.
+- Verifikasi pembayaran oleh staff.
+- Koreksi pembayaran oleh admin.
+- Riwayat pembayaran.
+- Cetak invoice.
+- Penyerahan barang setelah pembayaran lunas.
+
+Pembayaran transfer bank dan QRIS menggunakan mekanisme verifikasi manual, bukan integrasi payment gateway otomatis.
+
+### Dashboard dan Laporan
+
+- Dashboard berdasarkan empat role pengguna.
+- Visualisasi data menggunakan Chart.js.
+- Laporan transaksi servis.
+- Laporan pendapatan.
+- Laporan persediaan.
+- Laporan penggunaan spare part.
+- Laporan performa teknisi.
+- Filter laporan berdasarkan periode.
+- Cetak dan ekspor laporan dalam format CSV.
+
+### REST API dan SPA
+
+- REST API versi 1 menggunakan Laravel Sanctum.
+- Token-based authentication.
+- CRUD perangkat elektronik melalui API.
+- Pengujian API menggunakan Postman.
+- Implementasi Fetch API.
+- Monitoring transaksi berbasis SPA.
+- Kanban Board teknisi.
+- Tracking servis pelanggan.
+- Detail transaksi servis.
+
+## Role dan Hak Akses
+
+ServiceHub memiliki empat role pengguna dengan hak akses sesuai tanggung jawab masing-masing.
+
+| Role | Hak Akses Utama | Batasan |
 |---|---|---|
-| Admin | User, master, penugasan, inventory, koreksi pembayaran, laporan | Tidak memverifikasi pembayaran sebagai staff; tidak boleh menonaktifkan admin terakhir |
-| Staff | Pelanggan, perangkat, penerimaan, penugasan, pembayaran dan penyerahan | Tidak mengelola role, harga master atau laporan global |
-| Technician | Diagnosis, estimasi, progres, pemakaian, penyelesaian | Hanya transaksi ditugaskan; tanpa verifikasi pembayaran |
-| Customer | Perangkat, pengajuan, persetujuan, tracking, tagihan dan invoice sendiri | Tidak mengubah harga, status lunas atau data pengguna lain |
+| Admin | Pengelolaan pengguna, master data, penugasan teknisi, inventory, koreksi pembayaran, dan laporan | Tidak melakukan verifikasi pembayaran sebagai staff dan tidak dapat menonaktifkan admin terakhir |
+| Staff | Pengelolaan pelanggan, perangkat, penerimaan barang, penugasan teknisi, verifikasi pembayaran, dan penyerahan barang | Tidak mengelola role, harga master, atau laporan global |
+| Technician | Diagnosis, estimasi biaya, progres pengerjaan, penggunaan spare part, dan penyelesaian servis | Hanya dapat mengerjakan transaksi yang ditugaskan |
+| Customer | Pengelolaan perangkat sendiri, pengajuan servis, persetujuan estimasi, tracking, pembayaran, dan invoice | Tidak dapat mengakses atau mengubah data milik pengguna lain |
 
-Sumber permission tepat: `config/servicehub.php`; Policy di `app/Policies/`; Gate di `app/Providers/AppServiceProvider.php`. Staff mencatat persetujuan atau bukti atas nama walk-in tanpa akun, bukan menggantikan customer terdaftar. Semua role harus aktif dan tunggal.
+Pengaturan hak akses menggunakan Spatie Laravel Permission, Middleware, Gate, dan Policy.
 
-## Technology stack dan persyaratan
+Konfigurasi permission terdapat pada `config/servicehub.php`, sedangkan aturan otorisasi terdapat pada `app/Policies/` dan `app/Providers/AppServiceProvider.php`.
+
+## Technology Stack
+
 | Lapisan | Teknologi |
 |---|---|
-| Backend | PHP 8.4, Laravel ^13.0, Eloquent, Composer 2 |
-| Auth/RBAC | Breeze ^2.4.2 (adaptasi manual Blade, bukan hasil generator terverifikasi), Sanctum ^4.5, Spatie Permission ^8.0 |
-| Frontend | Blade, Tailwind ^3.4, Vite ^7, JavaScript, Fetch, Chart.js ^4.5 |
-| SPA | Vue ^3.5, Inertia Laravel ^3.0, Inertia Vue ^3.0, Vite Vue Plugin ^6.0 |
-| UI | Plus Jakarta Sans, ikon SVG inline bergaya Lucide (paket Lucide belum diinstal), light dashboard |
-| Database | MySQL lokal; PostgreSQL Supabase production; SQLite/MySQL/PG isolated testing |
-| Testing/deploy | PHPUnit ^12.5.12, Postman, GitHub Actions, Vercel runtime komunitas vercel-php@0.8.0 |
+| Backend | PHP 8.4, Laravel 13, Eloquent ORM |
+| Frontend | HTML, Laravel Blade, JavaScript |
+| Styling | Tailwind CSS 3.4 |
+| Single Page Application | Vue.js 3.5 dan Inertia.js 3 |
+| Authentication | Laravel Breeze-style Authentication dan Laravel Sanctum |
+| Authorization | Spatie Laravel Permission 8 |
+| REST API | Laravel REST API, JSON, Fetch API |
+| Data Visualization | Chart.js 4 |
+| Build Tool | Vite 7 |
+| Database Lokal | MySQL |
+| Database Production | PostgreSQL melalui Supabase |
+| Dependency Manager | Composer dan npm |
+| Testing | PHPUnit dan Postman |
+| CI/CD | GitHub Actions |
+| Deployment | Vercel dan Supabase |
+| Development Environment | Laragon dan Visual Studio Code |
+| Version Control | Git dan GitHub |
 
-Windows + Laragon + VS Code; PHP 8.4.27 atau patch seri 8.4 yang lebih baru (baseline modul), Composer 2, Node 22.12+ pada seri 22, npm, Git. Aktifkan PDO MySQL, SQLite, PostgreSQL (untuk pengujian), mbstring, dom, xml, xmlwriter, curl, fileinfo, openssl, sodium, intl, zip. Manifest tersedia; resolusi dependency aktual belum berhasil dilakukan di penyusun, sehingga lockfile harus dihasilkan asli di mesin lokal. Jangan menggunakan `--ignore-platform-reqs`.
+### Desain Antarmuka
 
-## Instalasi lokal Laragon
-### Instalasi baru
-1. Ekstrak folder `servicehub` dari ZIP ke `C:\laragon\www\servicehub`. Buka Laragon, Start All, lalu buka folder itu di VS Code. Buka terminal PowerShell.
-2. Buat database kosong `servicehub` di phpMyAdmin (MySQL lokal). Jangan gunakan database production.
-3. Jalankan dari root proyek yang memiliki `artisan`:
+ServiceHub menggunakan konsep Simple Industrial Tech Dashboard dengan tampilan yang sederhana, modern, dan konsisten.
+
+| Elemen | Spesifikasi |
+|---|---|
+| Primary Color | Navy — #1E293B |
+| Secondary Color | Blue — #2563EB |
+| Accent Color | Orange — #F59E0B |
+| Background Color | #F8FAFC |
+| Typography | Plus Jakarta Sans |
+| Icon | Inline SVG bergaya Lucide |
+| Interface | Light Dashboard |
+
+## Arsitektur Sistem
+
+ServiceHub menggunakan arsitektur Model-View-Controller (MVC) dengan tambahan Service Layer untuk memisahkan logika bisnis dari controller.
+
+- Model: mengelola data dan relasi database menggunakan Eloquent ORM.
+- View: menampilkan antarmuka menggunakan Blade dan Vue.js.
+- Controller: menerima request dan mengatur response.
+- Service: menjalankan logika bisnis aplikasi.
+- Middleware: memeriksa authentication dan hak akses.
+- Form Request: melakukan validasi data masukan.
+- Policy: mengatur otorisasi terhadap resource.
+- Resource: mengatur format response REST API.
+
+Alur komunikasi sistem:
+
+```text
+User / Browser
+      |
+      v
+Frontend (Blade / Vue.js)
+      |
+      v
+Routes dan Middleware
+      |
+      v
+Controller dan Validation
+      |
+      v
+Service Layer
+      |
+      v
+Model / Eloquent ORM
+      |
+      v
+Database
+```
+
+## Persyaratan Instalasi
+
+Pastikan perangkat telah memiliki:
+
+- PHP 8.4 (baseline modul dan CI: minimal PHP 8.4.27).
+- Composer 2.
+- Node.js 22.12 atau versi lebih baru pada seri 22.
+- npm.
+- MySQL.
+- Git.
+- Laragon.
+- Visual Studio Code.
+
+Aktifkan ekstensi PHP yang diperlukan, seperti PDO MySQL, PDO SQLite, PDO PostgreSQL, mbstring, dom, xml, xmlwriter, curl, fileinfo, openssl, sodium, intl, dan zip sesuai kebutuhan instalasi dan pengujian.
+
+## Instalasi Lokal Menggunakan Laragon
+
+### 1. Clone Repository
+
+Buka Laragon, kemudian jalankan Apache dan MySQL melalui menu Start All.
+
+Buka terminal dan masuk ke direktori Laragon.
+
+```bash
+cd C:\laragon\www
+```
+
+Clone repository:
+
+```bash
+git clone https://github.com/RirinDwi25/PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11.git
+```
+
+Masuk ke folder projek:
+
+```bash
+cd PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11
+```
+
+Buka projek menggunakan Visual Studio Code:
+
+```bash
+code .
+```
+
+Alternatifnya, ekstrak file ZIP projek ke folder `C:\laragon\www`, kemudian buka folder yang memiliki file `artisan`.
+
+### 2. Instalasi Dependency Backend
+
+```bash
+composer install
+```
+
+File `composer.lock` telah tersedia sehingga dependency PHP dapat diinstal berdasarkan versi yang telah ditentukan.
+
+### 3. Instalasi Dependency Frontend
+
+```bash
+npm ci
+```
+
+Apabila menggunakan Windows PowerShell dan mengalami kendala execution policy, gunakan:
 
 ```powershell
-cd C:\laragon\www\servicehub
-php -v
-php -m
-composer --version
-node -v
+npm.cmd ci
+```
+
+### 4. Konfigurasi Environment
+
+Salin file `.env.example` menjadi `.env`.
+
+Command Prompt:
+
+```cmd
+copy .env.example .env
+```
+
+PowerShell:
+
+```powershell
 Copy-Item .env.example .env
 ```
 
-Edit `.env` lokal sesuai contoh berikut (password root kosong hanya jika konfigurasi Laragon memang demikian):
+Generate application key untuk instalasi baru:
+
+```bash
+php artisan key:generate
+```
+
+Jangan menjalankan ulang key:generate apabila projek sudah memiliki APP_KEY yang digunakan.
+
+### 5. Konfigurasi Database
+
+Buka phpMyAdmin melalui Laragon dan buat database baru dengan nama:
+
+```text
+servicehub
+```
+
+Sesuaikan konfigurasi file `.env`:
 
 ```dotenv
 APP_NAME=ServiceHub
 APP_ENV=local
 APP_DEBUG=false
 APP_URL=http://127.0.0.1:8000
+
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=servicehub
 DB_USERNAME=root
 DB_PASSWORD=
+
 SESSION_DRIVER=database
 CACHE_STORE=database
 SESSION_ENCRYPT=true
 SESSION_SECURE_COOKIE=false
 ```
 
-Jalankan satu per satu, hentikan pada perintah yang gagal:
+Sesuaikan username dan password database dengan konfigurasi masing-masing perangkat.
 
-```powershell
-composer validate --no-check-lock
-composer install
-composer validate --strict
-composer check-platform-reqs
-composer audit --locked
-php artisan key:generate
+### 6. Migration dan Seeder
+
+Bersihkan konfigurasi cache:
+
+```bash
 php artisan config:clear
+```
+
+Jalankan migration untuk membuat tabel database:
+
+```bash
 php artisan migrate
+```
+
+Jalankan seeder untuk menambahkan role, permission, akun demo, dan data awal:
+
+```bash
 php artisan db:seed
-npm.cmd install
-npm.cmd ci
-npm.cmd audit --audit-level=high
-npm.cmd run build
-node scripts/check-vite.mjs
-php artisan route:list
+```
+
+Seeder akun demo dan data contoh hanya dijalankan pada environment local atau testing.
+
+### 7. Menjalankan Aplikasi
+
+Buka dua terminal pada Visual Studio Code.
+
+Terminal pertama:
+
+```bash
 php artisan serve
 ```
 
-Buka http://127.0.0.1:8000. `composer install` tanpa lock menyelesaikan dependency dan membuat `composer.lock`; `npm install` membuat `package-lock.json`. Setelah tersedia, commit keduanya dan gunakan instalasi locked. `npm ci` tidak dapat berjalan tanpa lock. Jangan mengulang `key:generate` jika APP_KEY sudah ada. Jangan menjalankan generator Breeze/install:api/Inertia lagi: konfigurasi manual sudah tersedia. Jika instalasi Composer timeout, periksa DNS/akses Packagist, extension PHP CLI Laragon (`php --ini`), lalu ulangi. Jangan memaksa instalasi dependency yang tidak kompatibel.
+Terminal kedua:
 
-### Upgrade dari Tahap 01–11
-Backup folder lama dan ekspor database. Ekstrak ZIP ke folder baru; salin `.env` lama yang sesuai dan APP_KEY; salin hanya lockfile lama yang benar-benar sinkron dengan manifest final. Jangan copy `vendor`, `node_modules`, atau build lama. Jalankan dependency install/build seperti di atas (tanpa key:generate). Jalankan:
+```bash
+npm run dev
+```
+
+Jika menggunakan PowerShell dan mengalami kendala execution policy:
 
 ```powershell
-php artisan config:clear
-php artisan migrate
-php artisan db:seed --class=PermissionSeeder
-php artisan db:seed --class=RoleSeeder
-php artisan permission:cache-reset
+npm.cmd run dev
+```
+
+Akses website melalui browser:
+
+http://127.0.0.1:8000
+
+### 8. Build Frontend
+
+Untuk menghasilkan aset frontend yang siap digunakan tanpa Vite development server:
+
+```bash
+npm run build
+```
+
+Periksa hasil build:
+
+```bash
+node scripts/check-vite.mjs
+```
+
+Kemudian jalankan:
+
+```bash
 php artisan serve
 ```
 
-RoleSeeder menyelaraskan permission default role; periksa custom permission sebelum menjalankannya. Jangan `migrate:fresh`, menghapus database, atau mengulang demo seeder pada data kerja. Jika sudah tahap 11, tidak ada migration baru.
+## Akun Demo Lokal
 
-## Akun demo lokal
+Akun berikut tersedia setelah menjalankan database seeder pada environment local atau testing.
+
 | Role | Email |
 |---|---|
 | Admin | admin@servicehub.test |
@@ -130,72 +394,304 @@ RoleSeeder menyelaraskan permission default role; periksa custom permission sebe
 | Technician | technician@servicehub.test |
 | Customer | customer@servicehub.test |
 
-Password demo bersama: `ServiceHubDemo!2026` (data fiktif khusus local/testing; tidak untuk production). Jika pernah diubah, gunakan password terakhir. Production menolak email demo dan memiliki CLI admin unik dengan input password tersembunyi.
+Password demo dapat dilihat pada:
 
-## Alur aplikasi
-Customer mengajukan atau staff membuat walk-in → diterima staff → penugasan → diagnosis → estimasi → approval/reject → pengerjaan dan pemakaian spare part → completed → tagihan → pembayaran manual → staff verifikasi → invoice → delivered. Revisi estimasi mengunci pengerjaan sampai approval ulang. Pembatalan sebelum pengerjaan sesuai Policy. Seluruh perubahan sensitif diperiksa backend dan disimpan histori. Lihat [Business flow](docs/BUSINESS-FLOW.md).
+`database/seeders/UserSeeder.php`
 
-## ERD
-Relasi inti: User–Customer–ElectronicDevice–ServiceOrder; Order–Diagnostic/Estimate–EstimateItem; Order–ServiceSparePart–SparePart–StockMovement; Order–Payment–PaymentHistory/PaymentProof; User–Role/Permission–PersonalAccessToken. Diagram field dan constraint lengkap di [ERD](docs/ERD.md); 20 migration merupakan definisi skema. Tidak diperlukan impor dump MySQL lama untuk instalasi baru.
+Akun demo merupakan akun fiktif yang digunakan untuk pengembangan dan pengujian lokal, bukan untuk production.
 
-## Struktur folder
+## Alur Aplikasi
+
+1. Customer melakukan pengajuan servis atau staff mencatat pelanggan walk-in.
+2. Staff menerima barang elektronik.
+3. Admin atau staff menugaskan teknisi.
+4. Teknisi melakukan diagnosis kerusakan.
+5. Teknisi membuat estimasi biaya.
+6. Customer memberikan persetujuan terhadap estimasi.
+7. Teknisi melakukan pengerjaan dan mencatat penggunaan spare part.
+8. Teknisi menyelesaikan pekerjaan servis.
+9. Sistem menghasilkan tagihan.
+10. Customer melakukan pembayaran.
+11. Staff melakukan verifikasi pembayaran.
+12. Invoice dapat dilihat atau dicetak.
+13. Barang diserahkan kepada customer setelah pembayaran lunas.
+
+### Diagram Alur Servis
+
+```mermaid
+flowchart TD
+    A[Pengajuan Servis] --> B[Penerimaan Barang]
+    B --> C[Penugasan Teknisi]
+    C --> D[Diagnosis Kerusakan]
+    D --> E[Estimasi Biaya]
+    E --> F{Estimasi Disetujui?}
+    F -->|Tidak| D
+    F -->|Ya| G[Proses Perbaikan]
+    G --> H[Penggunaan Spare Part]
+    H --> I[Servis Selesai]
+    I --> J[Pembuatan Tagihan]
+    J --> K[Pembayaran]
+    K --> L{Pembayaran Lunas?}
+    L -->|Belum| K
+    L -->|Ya| M[Invoice]
+    M --> N[Penyerahan Barang]
+```
+
+Revisi estimasi memerlukan persetujuan ulang sebelum pengerjaan dapat dilanjutkan. Pembatalan dan perubahan status mengikuti ketentuan sistem serta hak akses pengguna.
+
+Dokumentasi lengkap: [Business Flow](docs/BUSINESS-FLOW.md).
+
+## Status Servis
+
+| Status | Keterangan |
+|---|---|
+| pending | Pengajuan baru |
+| received | Barang diterima |
+| diagnosing | Proses diagnosis |
+| awaiting_approval | Menunggu persetujuan |
+| approved | Estimasi disetujui |
+| in_progress | Sedang diperbaiki |
+| completed | Pengerjaan selesai |
+| delivered | Barang diserahkan |
+| cancelled | Servis dibatalkan |
+
+Aturan perpindahan status servis terdapat pada `app/Enums/ServiceStatus.php`.
+
+## Entity Relationship Diagram (ERD)
+
+Database ServiceHub menggunakan relasi antartabel untuk mengintegrasikan seluruh proses bisnis.
+
+Relasi utama meliputi:
+
+- User – Customer – Electronic Device – Service Order.
+- Service Order – Service Diagnostic.
+- Service Order – Service Estimate – Service Estimate Item.
+- Service Order – Service Spare Part – Spare Part.
+- Spare Part – Stock Movement.
+- Service Order – Payment – Payment History.
+- Payment – Payment Proof.
+- User – Role – Permission.
+- User – Personal Access Token.
+
+Struktur database didefinisikan melalui 20 file migration Laravel sehingga tidak diperlukan impor database SQL lama untuk instalasi baru.
+
+Dokumentasi lengkap: [ERD](docs/ERD.md).
+
+## Struktur Folder Projek
+
 ```text
 servicehub/
-  app/                 Models, Controllers, Requests, Resources, Policies, Services
-  bootstrap/           Bootstrap Laravel dan middleware
-  config/              Database, auth, session, permission, Inertia, Sanctum
-  database/            20 migration, factories dan seeders
-  resources/views/     Blade, reusable components dan root SPA
-  resources/js/        Fetch client, Vue Pages, Layouts, Components, SPA helpers
-  resources/css/       Tailwind dan style bersama
-  routes/              Web, API, Artisan
-  tests/               Feature, Unit, isolated database guard, static tests
-  api/                 Entry PHP serverless dan php.ini
-  deploy/              SQL schema/grants privat Supabase
-  .github/workflows/   CI/CD
-  postman/             Collection dan environment template
-  docs/                Dokumentasi dan laporan pengujian
-  public/              Public entry/assets; build dihasilkan oleh Vite
+├── app/
+│   ├── Enums/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   ├── Middleware/
+│   │   ├── Requests/
+│   │   └── Resources/
+│   ├── Models/
+│   ├── Policies/
+│   ├── Providers/
+│   ├── Services/
+│   └── Support/
+│
+├── api/
+├── bootstrap/
+├── config/
+│
+├── database/
+│   ├── factories/
+│   ├── migrations/
+│   └── seeders/
+│
+├── deploy/
+├── docs/
+├── postman/
+├── public/
+│
+├── resources/
+│   ├── css/
+│   ├── js/
+│   │   ├── Components/
+│   │   ├── Layouts/
+│   │   ├── Pages/
+│   │   └── spa/
+│   └── views/
+│
+├── routes/
+│   ├── api.php
+│   ├── auth.php
+│   ├── console.php
+│   └── web.php
+│
+├── scripts/
+├── storage/
+├── tests/
+│   ├── Feature/
+│   ├── Unit/
+│   └── static/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── .env.example
+├── .env.production.example
+├── .gitignore
+├── artisan
+├── composer.json
+├── composer.lock
+├── package.json
+├── package-lock.json
+├── phpunit.xml
+├── tailwind.config.js
+├── vite.config.js
+├── vercel.json
+└── README.md
 ```
 
-## Dokumentasi API dan SPA
-Base lokal `http://127.0.0.1:8000/api/v1`. Login POST `/login`, Bearer Token, GET/PATCH `/me`, logout POST `/logout`, GET kategori, CRUD devices, service-orders dan status/timeline, spare-parts, dashboard/stats. Semua resource dilindungi role/ownership. Gunakan Postman Collection dan template environment (password/token kosong) di folder `postman/`. Halaman Fetch: `/klien`; SPA: `/spa/monitoring`, `/spa/kanban`, `/spa/tracking`, `/spa/orders/{order}`. Rincian request/status: [API documentation](docs/API-DOCUMENTATION.md).
+### Fungsi Folder Utama
 
-## Implementasi Modul 1–7
-| Modul | Source implementasi |
+| Folder | Fungsi |
 |---|---|
-| 1 Laravel MVC/Blade | routes, controller, Blade components, Vite |
-| 2 Database/Eloquent | migrations, models, factories, seeders, scope, relasi |
-| 3 CRUD/validasi | Resource Controller, Form Request, filter/sorting/pagination |
-| 4 REST API | Api/V1, Sanctum, Postman, Fetch |
-| 5 Auth/RBAC | Breeze-style auth, role/permission Spatie, middleware |
-| 6 Keamanan | Gate/Policy, CSRF, escaping, binding, authorization, hardening |
-| 7 SPA/CI/CD/deploy | Vue/Inertia, GitHub Actions, Vercel, Supabase |
+| app/Models | Model dan relasi database |
+| app/Http/Controllers | Pengelolaan request dan response |
+| app/Http/Requests | Validasi data |
+| app/Http/Middleware | Pemeriksaan authentication dan hak akses |
+| app/Services | Logika bisnis aplikasi |
+| app/Policies | Aturan otorisasi pengguna |
+| app/Enums | Definisi status dan aturan transisi servis |
+| resources/views | Tampilan Blade dan reusable components |
+| resources/js | JavaScript, Vue.js, Inertia.js, dan Fetch API |
+| resources/css | Styling aplikasi |
+| database/migrations | Struktur tabel database |
+| database/seeders | Data awal aplikasi |
+| routes | Routing web dan API |
+| postman | Collection dan environment pengujian API |
+| tests | Unit Test, Feature Test, dan pengujian mandiri |
+| deploy | Konfigurasi database production |
+| docs | Dokumentasi teknis projek |
 
-Lihat [matriks coverage terperinci](docs/MODULE-COVERAGE.md). PASS hanya pada pengujian nyata, bukan sekadar source ada.
+## Dokumentasi REST API
+
+ServiceHub menyediakan REST API menggunakan Laravel Sanctum untuk autentikasi dan pertukaran data dalam format JSON.
+
+Base URL:
+
+```text
+http://127.0.0.1:8000/api/v1
+```
+
+### Authentication
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| POST | /login | Login dan mendapatkan token |
+| POST | /logout | Logout |
+| GET | /me | Mendapatkan profil pengguna |
+| PATCH | /me | Memperbarui profil pengguna |
+
+### Electronic Devices
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | /devices | Menampilkan daftar perangkat |
+| POST | /devices | Menambahkan perangkat |
+| GET | /devices/{device} | Menampilkan detail perangkat |
+| PUT/PATCH | /devices/{device} | Memperbarui perangkat |
+| DELETE | /devices/{device} | Menghapus perangkat |
+
+### Service Orders
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | /service-orders | Menampilkan daftar transaksi |
+| POST | /service-orders | Membuat pengajuan servis |
+| GET | /service-orders/{order} | Menampilkan detail transaksi |
+| GET | /service-orders/{order}/timeline | Menampilkan riwayat servis |
+| GET | /service-orders/{order}/status | Menampilkan status dan timeline |
+| PATCH | /service-orders/{order}/status | Memperbarui status servis |
+| GET | /service-statuses | Menampilkan daftar status servis |
+
+### Catalog dan Dashboard
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | /categories | Menampilkan kategori elektronik |
+| GET | /categories/{category} | Menampilkan detail kategori |
+| GET | /spare-parts | Menampilkan spare part |
+| GET | /spare-parts/{sparePart} | Menampilkan detail spare part |
+| GET | /dashboard/stats | Menampilkan statistik dashboard |
+
+Endpoint yang membutuhkan autentikasi menggunakan header:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+Akses terhadap resource mengikuti role, permission, policy, dan kepemilikan data pengguna.
+
+Postman Collection:
+
+- [ServiceHub Collection](postman/ServiceHub.postman_collection.json)
+- [ServiceHub Environment](postman/ServiceHub.postman_environment.json)
+
+Dokumentasi lengkap: [API Documentation](docs/API-DOCUMENTATION.md).
+
+## Implementasi Single Page Application (SPA)
+
+ServiceHub mengimplementasikan SPA menggunakan Vue.js dan Inertia.js pada halaman yang membutuhkan interaksi dan pembaruan data secara dinamis.
+
+| Route | Role | Fungsi |
+|---|---|---|
+| /spa/monitoring | Admin dan Staff | Monitoring transaksi servis |
+| /spa/kanban | Technician | Pengelolaan pekerjaan melalui Kanban Board |
+| /spa/tracking | Customer | Tracking perkembangan servis |
+| /spa/orders/{order} | Pengguna berwenang | Detail transaksi servis |
+
+Selain halaman SPA, terdapat halaman `/klien` yang menggunakan Fetch API untuk melakukan pengelolaan data perangkat elektronik.
+
+Implementasi frontend menggunakan Blade untuk halaman konvensional dan Vue.js untuk halaman yang membutuhkan interaksi dinamis tanpa memuat ulang seluruh halaman.
+
+## Implementasi Modul 1–7 PBWL
+
+| Modul | Materi | Implementasi |
+|---|---|---|
+| Modul 1 | Laravel MVC dan Blade | Routing, controller, Blade Template, reusable components, layout, dan Vite |
+| Modul 2 | Database dan Eloquent ORM | Migration, model, factory, seeder, scope, dan relasi database |
+| Modul 3 | CRUD dan Validasi | Create, Read, Update, Delete, Form Request, filter, sorting, dan pagination |
+| Modul 4 | REST API | API Controller V1, Laravel Sanctum, JSON Response, Postman, dan Fetch API |
+| Modul 5 | Authentication dan RBAC | Authentication berbasis session, role, permission, dan middleware |
+| Modul 6 | Keamanan Website | CSRF Protection, Gate, Policy, validasi, authorization, dan security hardening |
+| Modul 7 | SPA, CI/CD, dan Deployment | Vue.js, Inertia.js, GitHub Actions, Vercel, dan Supabase |
+
+Seluruh modul tersebut memiliki implementasi pada source code ServiceHub.
+
+Dokumentasi lengkap: [Module Coverage](docs/MODULE-COVERAGE.md).
+
+## Keamanan Sistem
+
+ServiceHub menerapkan beberapa mekanisme keamanan dalam pengelolaan data dan hak akses pengguna, antara lain:
+
+- Password hashing.
+- Session-based authentication.
+- Token-based authentication menggunakan Laravel Sanctum.
+- Role-Based Access Control.
+- Middleware authentication dan authorization.
+- CSRF Protection.
+- Validasi data melalui Form Request.
+- Gate dan Policy.
+- Pembatasan akses berdasarkan kepemilikan data.
+- Rate limiting.
+- Validasi file unggahan.
+- Penyimpanan bukti pembayaran secara privat.
+- Penyimpanan kode tracking dalam bentuk hash.
+- Database transaction.
+- Pencatatan riwayat perubahan status dan pembayaran.
+- Perlindungan formula injection pada ekspor CSV.
+
+File environment, application key, token, password database, dan informasi sensitif lainnya tidak boleh disertakan dalam repository publik.
 
 ## Testing
-Lihat [TESTING-REPORT.md](docs/TESTING-REPORT.md), [LARAGON-TESTING.md](docs/LARAGON-TESTING.md), [DB-COMPATIBILITY.md](docs/DB-COMPATIBILITY.md) dan [SECURITY-AUDIT.md](docs/SECURITY-AUDIT.md). Setelah install dan build:
 
-```powershell
-php artisan test --testsuite=Unit
-php artisan test --testsuite=Feature
-php artisan test
-php vendor/bin/phpunit --configuration=phpunit.mysql.xml
-php vendor/bin/phpunit --configuration=phpunit.pgsql.xml
-```
-
-Default SQLite `:memory:`; MySQL/PG harus lokal `servicehub_test` dengan akun `servicehub_test` dan password testing sesuai panduan. Tidak boleh menjalankan PHPUnit atau migrate:fresh terhadap Supabase/DB kerja. Unit/Feature aktual masih NOT RUN; hasil mandiri dan blocker tercatat pada laporan final.
-
-## GitHub dan deployment
-Gunakan kembali [repository Kelompok 11](https://github.com/RirinDwi25/PROYEKAKHIR-SistemServisBarangElektronik-Kelompok11) yang diberikan pengguna. Clone ke folder terpisah, salin source final yang bersih, commit lockfile asli, push branch kerja dan PR ke main setelah review. Jangan force push atau membuat repo baru tanpa izin. Periksa `.gitignore`, staged files dan riwayat kredensial. GitHub Actions menguji tiga database, audit dependency, build; staged production hanya setelah seluruh CI PASS. Vercel auto-deploy Git dimatikan; promote manual setelah acceptance.
-
-Supabase: schema privat `servicehub`, maintenance Session pooler 5432 dan runtime Transaction pooler 6543 dengan SSL, role runtime terbatas; migration `--force` saja, seeder permission/role, `php artisan servicehub:admin-create` (production PostgreSQL). APP_KEY production unik, APP_DEBUG=false, session/cache/proof database. Vercel community PHP runtime, static CDN `/build/assets`, scratch `/tmp` untuk sementara, tidak untuk bukti pembayaran. Detail langkah: [DEPLOYMENT-GUIDE.md](docs/DEPLOYMENT-GUIDE.md) dan [PRODUCTION-VERIFICATION.md](docs/PRODUCTION-VERIFICATION.md).
-
-**Link hosting aktual:** belum tersedia. Isi hanya setelah deploy dan smoke test berhasil. Jangan submit sebagai rilis terverifikasi sebelum CI, acceptance, dan hosting tersedia.
-
-## Dokumen pendukung
-- [ERD](docs/ERD.md) · [Business flow](docs/BUSINESS-FLOW.md) · [Module coverage](docs/MODULE-COVERAGE.md)
-- [API](docs/API-DOCUMENTATION.md) · [Testing](docs/TESTING-REPORT.md) · [Deployment](docs/DEPLOYMENT-GUIDE.md)
-- [Final audit dan checklist](docs/FINAL-AUDIT.md) · [Manifest file](docs/FILES.md)
-- Dokumen Tahap 01–11 dipertahankan sebagai catatan historis; log mentah diagnostik `.txt` dikeluarkan sesuai aturan ZIP final. Rujukan historis ke log lama tidak berarti file tersebut ada di ZIP final.
+ServiceHub menyediakan Unit Test, Feature Test, serta pengujian
