@@ -693,5 +693,3 @@ ServiceHub menerapkan beberapa mekanisme keamanan dalam pengelolaan data dan hak
 File environment, application key, token, password database, dan informasi sensitif lainnya tidak boleh disertakan dalam repository publik.
 
 ## Testing
-
-ServiceHub menyediakan Unit Test, Feature Test, serta pengujian
